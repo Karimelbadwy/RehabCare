@@ -1,0 +1,121 @@
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    username VARCHAR(100),
+    password_hash VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    role VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE patients (
+    patient_id INTEGER PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    date_of_birth DATE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    phone_number VARCHAR(50),
+    gender VARCHAR(20)
+);
+
+CREATE TABLE doctors (
+    doctor_id INTEGER PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    date_of_birth DATE,
+    specialization VARCHAR(255),
+    phone VARCHAR(50),
+    email VARCHAR(255)
+);
+
+CREATE TABLE admins (
+    admin_id INTEGER PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    date_of_birth DATE,
+    phone VARCHAR(50),
+    email VARCHAR(255),
+    role_description VARCHAR(255)
+);
+
+CREATE TABLE appointments (
+    appointment_id SERIAL PRIMARY KEY,
+    patient_id INTEGER REFERENCES patients(patient_id) ON DELETE CASCADE,
+    doctor_id INTEGER REFERENCES doctors(doctor_id) ON DELETE CASCADE,
+    appointment_date DATE,
+    appointment_time TIME,
+    purpose TEXT,
+    notes TEXT,
+    status VARCHAR(50),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE billing (
+    billing_id SERIAL PRIMARY KEY,
+    patient_id INTEGER REFERENCES patients(patient_id) ON DELETE CASCADE,
+    amount DECIMAL(10,2),
+    status VARCHAR(50),
+    due_date DATE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    appointment_id INTEGER REFERENCES appointments(appointment_id),
+    icd10_code VARCHAR(50),
+    insurance_company VARCHAR(255),
+    payment_method VARCHAR(50)
+);
+
+CREATE TABLE radiology_scan (
+    scan_id SERIAL PRIMARY KEY,
+    patient_id INTEGER REFERENCES patients(patient_id),
+    file_path VARCHAR(500),
+    scan_type VARCHAR(100),
+    upload_date DATE,
+    analyzed BOOLEAN
+);
+
+CREATE TABLE cdss_result (
+    cdss_id SERIAL PRIMARY KEY,
+    scan_id INTEGER REFERENCES radiology_scan(scan_id),
+    analysis_summary TEXT,
+    diagnostic_suggestions TEXT,
+    confidence_score FLOAT,
+    generated_on DATE
+);
+
+CREATE TABLE annotations (
+    annotation_id SERIAL PRIMARY KEY,
+    scan_id INTEGER REFERENCES radiology_scan(scan_id),
+    doctor_id INTEGER REFERENCES doctors(doctor_id),
+    coordinates VARCHAR(500),
+    note_text TEXT,
+    timestamp TIMESTAMP
+);
+
+CREATE TABLE reports (
+    report_id SERIAL PRIMARY KEY,
+    doctor_id INTEGER REFERENCES doctors(doctor_id),
+    title VARCHAR(255),
+    content TEXT,
+    created_on DATE
+);
+
+CREATE TABLE medical_records (
+    record_id SERIAL PRIMARY KEY,
+    patient_id INTEGER REFERENCES patients(patient_id),
+    record_type VARCHAR(100),
+    record_data TEXT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    created_by INTEGER REFERENCES doctors(doctor_id),
+    visit_date DATE,
+    department VARCHAR(100)
+);
+
+CREATE TABLE prescriptions (
+    prescription_id SERIAL PRIMARY KEY,
+    patient_id INTEGER REFERENCES patients(patient_id),
+    medication_name VARCHAR(255),
+    dosage VARCHAR(100),
+    instructions TEXT,
+    issued_date DATE DEFAULT CURRENT_DATE,
+    frequency VARCHAR(100),
+    duration VARCHAR(100),
+    status VARCHAR(50),
+    type VARCHAR(50)
+);
